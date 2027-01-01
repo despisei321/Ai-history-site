@@ -58,7 +58,11 @@ h1 span:last-child{font-size:min(5.5vw,9.79vh)}
 .node span{position:absolute;bottom:140%;white-space:nowrap;padding:.45em 1em;background:black;color:white;border:1px solid #929aa4;pointer-events:none;opacity:0;transition:opacity .25s}
 .node:is(:hover,:focus-visible){z-index:1000!important}
 .node:is(:hover,:focus-visible) span{opacity:1}
-.reading .node:not([aria-current]){opacity:0;pointer-events:none}
+/* Keep all chapter lights on the tree in reading mode. */
+.reading .node:not([aria-current]){opacity:.82}
+.reading .node:not([aria-current]):is(:hover,:focus-visible){opacity:1}
+/* The selected light is already active. Let adjacent lights receive pointer input. */
+.reading .node[aria-current]{pointer-events:none}
 footer{bottom:3.6vh;pointer-events:none;color:#b0c6dc}
 .hint{gap:.9em;font-size:.95em;letter-spacing:.03em}
 .hint svg{height:2em;width:2.95em;stroke-width:1.5;color:var(--ice)}

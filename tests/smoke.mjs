@@ -40,7 +40,7 @@ class Element {
   setAttribute(k,v){this.attributes[k]=v;}
   removeAttribute(k){delete this.attributes[k];}
   focus(){doc.activeElement=this;}
-  click(){this.focus();this.listeners.click?.();this.onclick?.();}
+  click(){if(this.inert)return;this.focus();this.listeners.click?.();this.onclick?.();}
   showModal(){this.open=true;}
   close(){this.open=false;this.listeners.close?.();}
   getBoundingClientRect(){return {left:400};}
@@ -75,6 +75,23 @@ for(let i=0;i<6;i++){
   assert.equal(nav[i].attributes['aria-current'],'page');
   assert.equal(registry['.article'].children.at(-1).children.length,chapters[i].sources.length+1);
 }
+// A user must be able to select all six projected nodes without returning home.
+const nodes=registry['#points'].children;
+assert.equal(nodes.length,6);
+assert(nodes.every(n=>!n.inert),'All nodes stay interactive in reading mode');
+for(let i=0;i<6;i++){
+  nodes[i].click();await wait(310);
+  assert.equal(registry['#heading'].textContent,chapters[i].title);
+  assert.equal(rotations.at(-1),i);
+  assert.equal(nodes[i].attributes['aria-current'],'page');
+  assert(nodes.every((n,j)=>j===i||!n.attributes['aria-current']));
+  assert.equal(doc.activeElement,nodes[i],'Point navigation retains keyboard focus');
+}
+nodes[0].click();nodes[1].click();nodes[4].click();await wait(310);
+assert.equal(registry['#heading'].textContent,chapters[4].title);
+assert.equal(rotations.at(-1),4);
+const css=readFileSync(new URL('../style.css',import.meta.url),'utf8');
+assert(!/\.reading\s+\.node:not\(\[aria-current\]\)\s*\{[^}]*?(?:opacity\s*:\s*0(?:[;}]|\s)|pointer-events\s*:\s*none)/s.test(css),'Inactive nodes cannot be hidden or disabled in reading mode');
 nav[0].click();nav[1].click();nav[4].click();await wait(310);
 assert.equal(registry['#heading'].textContent,chapters[4].title);
 assert.equal(rotations.at(-1),4);
@@ -82,6 +99,9 @@ registry['#menu'].click();assert(registry.dialog.open);
 registry['.links'].children[2].click();await wait(310);
 assert(!registry.dialog.open);assert.equal(registry['#heading'].textContent,chapters[1].title);
 mobile=true;
+nodes[3].click();await wait(310);
+assert.equal(registry['#heading'].textContent,chapters[3].title);
+assert.equal(doc.activeElement,nodes[3]);
 registry['#menu'].click();registry['.links'].children[5].click();await wait(310);
 assert.equal(registry['#heading'].textContent,chapters[4].title);
 assert.equal(doc.activeElement,registry['#heading']);

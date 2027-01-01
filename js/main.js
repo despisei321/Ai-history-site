@@ -47,7 +47,7 @@ function fill(index){
 function select(index) {
   const reading=index>=0;
   const shouldFocus=menu.open || intro.contains(document.activeElement) ||
-    $('#points').contains(document.activeElement) || panel.contains(document.activeElement);
+    (!reading && $('#points').contains(document.activeElement)) || panel.contains(document.activeElement);
   if(menu.open) menu.close();
   clearTimeout(timer);
   rotate?.(index);
@@ -57,7 +57,6 @@ function select(index) {
     if(Number(b.dataset.index)===index) b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   });
-  points.forEach(p=>p.inert=reading);
   panel.classList.remove('open');
   panel.inert=true;
   current=index;
